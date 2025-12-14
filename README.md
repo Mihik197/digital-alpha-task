@@ -2,6 +2,13 @@
 
 This repository hosts a LangGraph-powered travel assistant that combines vector database retrieval, web search, weather forecasting, and image galleries to provide detailed city information.
 
+### Demo
+
+![Application Interface](images/image0.png)
+![City Query Results](images/image1.png)
+![Weather and Data Visualization](images/image2.png)
+![Image Gallery](images/image3.png)
+
 ### Prerequisites
 
 - Python 3.11+
