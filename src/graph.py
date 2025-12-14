@@ -25,7 +25,14 @@ def route_to_source(state: AgentState) -> Literal["rag_retrieval", "web_search"]
         return "web_search"
 
 
-def route_after_response(state: AgentState) -> Literal["handle_followup", "end"]:
+def route_initial_entry(state: AgentState) -> Literal["identify_city", "handle_followup"]:
+    if state.get("is_followup_query", False):
+        return "handle_followup"
+    else:
+        return "identify_city"
+
+
+def route_after_followup(state: AgentState) -> Literal["handle_followup", "end"]:
     if state.get("is_followup_query", False):
         return "handle_followup"
     else:
@@ -44,7 +51,15 @@ def build_graph():
     workflow.add_node("generate_response", generate_final_response_node)
     workflow.add_node("handle_followup", handle_followup_query_node)
     
-    workflow.add_edge(START, "identify_city")
+    # route from START based on whether it's a followup query
+    workflow.add_conditional_edges(
+        START,
+        route_initial_entry,
+        {
+            "identify_city": "identify_city",
+            "handle_followup": "handle_followup"
+        }
+    )
     
     # route to RAG or web based on city identification
     workflow.add_conditional_edges(
@@ -65,18 +80,11 @@ def build_graph():
     workflow.add_edge("fetch_weather", "generate_response")
     workflow.add_edge("fetch_images", "generate_response")
     
-    workflow.add_conditional_edges(
-        "generate_response",
-        route_after_response,
-        {
-            "handle_followup": "handle_followup",
-            "end": END
-        }
-    )
+    workflow.add_edge("generate_response", END)
     
     workflow.add_conditional_edges(
         "handle_followup",
-        route_after_response,
+        route_after_followup,
         {
             "handle_followup": "handle_followup",
             "end": END
